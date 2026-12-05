@@ -163,11 +163,14 @@ details ul{margin:6px 0 0;padding-left:18px}
 .conf{display:inline-block;background:var(--soft-green);color:#145a41;border-radius:99px;padding:1px 9px;font-weight:600;font-size:.82rem;margin-right:4px}
 
 /* Step 4: Timeline & Summary */
-.tl{list-style:none;margin:0;padding:0 0 0 6px}
-.tl li{position:relative;padding:0 0 22px 30px;border-left:3px solid var(--line);margin-left:8px}
-.tl li:last-child{border-color:transparent;padding-bottom:0}
-.tl li::before{content:"";position:absolute;left:-10px;top:2px;width:17px;height:17px;border-radius:50%;background:#fff;border:3px solid var(--line)}
-.tl li.done{border-color:var(--green)}.tl li.done::before{background:var(--green);border-color:var(--green)}
+.tl{list-style:none;margin:0;padding:0;position:relative;isolation:isolate}
+.tl li{position:relative;padding:0 0 22px 34px}
+.tl li:last-child{padding-bottom:0}
+.tl li::before{content:"";position:absolute;left:0;top:2px;width:19px;height:19px;border-radius:50%;background:#fff;border:3px solid var(--line);z-index:2}
+.tl li::after{content:"";position:absolute;left:8px;top:12px;bottom:-12px;width:3px;background:var(--line);z-index:1}
+.tl li:last-child::after{display:none}
+.tl li.done::before{background:var(--green);border-color:var(--green)}
+.tl li.done::after{background:var(--green)}
 .tl li.now::before{border-color:var(--signal);background:var(--signal)}
 .tl b{display:block}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.9rem}
@@ -337,7 +340,16 @@ const PRESETS = {
     dests: ["Chattogram Port (BD CGP)", "Mongla Port (BD MGL)"],
     commodity: "Automatic industrial stitching units & parts",
     qtyLabel: "Container size",
-    qty: "20ft FCL",
+    qtyOptions: [
+      "20ft Standard (20' Dry)",
+      "40ft Standard (40' Dry)",
+      "40ft High Cube (40' HC)",
+      "45ft High Cube (45' HC)",
+      "20ft Reefer (20' RF)",
+      "40ft Reefer (40' RF)",
+      "40ft High Cube Reefer (40' HCR)"
+    ],
+    qty: "20ft Standard (20' Dry)",
     qtyUnit: "",
     readyDate: "2026-12-28",
     hsInput: "8452.10.00",
@@ -690,7 +702,9 @@ function vRequest() {
           </div>
           <div class="field">
             <label for="q">${p.qtyLabel}</label>
-            <input id="q" value="${esc(S.form.qty)}">
+            ${p.qtyOptions
+              ? `<select id="q">${p.qtyOptions.map(opt => `<option ${S.form.qty === opt ? "selected" : ""}>${esc(opt)}</option>`).join("")}</select>`
+              : `<input id="q" value="${esc(S.form.qty)}">`}
           </div>
         </div>
 
@@ -1380,6 +1394,7 @@ document.addEventListener("change", e => {
   const id = e.target.id;
   if (id === "o") S.form.origin = e.target.value;
   else if (id === "d") S.form.dest = e.target.value;
+  else if (id === "q") S.form.qty = e.target.value;
   else if (id === "pl") { S.pool = e.target.checked; render(); }
   else if (id === "fpool") updateFwdLive();
 });
